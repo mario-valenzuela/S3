@@ -1,0 +1,85 @@
+# Description of what this change includes
+# Revision number
+# Date
+
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ECPI AWS VPC Template - 3 Availability Zones in US-West-2
+
+Parameters:
+  StudentID:
+    Type: String
+    Description: Enter your unique ECPI student ID
+    AllowedPattern: '^[a-zA-Z0-9-]+$'
+    ConstraintDescription: Student ID must contain only letters, numbers, and hyphens.
+
+Resources:
+
+  # Create VPC
+  StudentVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: !Sub 'VPC-${StudentID}'
+
+  # Availability Zone 1
+  PublicSubnetAZ1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select
+        - 0
+        - !GetAZs ''
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: Public-Subnet-AZ1
+
+  # Availability Zone 2
+  PublicSubnetAZ2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: !Select
+        - 1
+        - !GetAZs ''
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: Public-Subnet-AZ2
+
+  # Availability Zone 3
+  PublicSubnetAZ3:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.3.0/24
+      AvailabilityZone: !Select
+        - 2
+        - !GetAZs ''
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: Public-Subnet-AZ3
+
+Outputs:
+  VPCID:
+    Description: Created VPC ID
+    Value: !Ref StudentVPC
+
+  VPCName:
+    Description: VPC Name
+    Value: !Sub 'VPC-${StudentID}'
+
+  AvailabilityZones:
+    Description: Availability Zones used by the VPC
+    Value: !Join
+      - ', '
+      - - !GetAtt PublicSubnetAZ1.AvailabilityZone
+        - !GetAtt PublicSubnetAZ2.AvailabilityZone
+        - !GetAtt PublicSubnetAZ3.AvailabilityZone
